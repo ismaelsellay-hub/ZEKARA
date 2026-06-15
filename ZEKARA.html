@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ZEKARA — Commande d'huile d'olive</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f4f0; min-height: 100vh; padding: 2rem 1rem; }
+    .container { max-width: 520px; margin: 0 auto; background: #fff; border-radius: 16px; padding: 2rem 1.5rem; box-shadow: 0 2px 12px rgba(0,0,0,0.08); }
+    .logo-header { text-align: center; margin-bottom: 1.5rem; border-bottom: 1px solid #eee; padding-bottom: 1.5rem; }
+    .logo-title { font-size: 26px; font-weight: 600; letter-spacing: 4px; color: #1a1a1a; }
+    .logo-sub { font-size: 13px; color: #888; margin-top: 6px; }
+    .product-card { border: 1px solid #e8e8e8; border-radius: 12px; padding: 1rem 1.25rem; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .product-name { font-size: 15px; font-weight: 600; color: #1a1a1a; }
+    .product-desc { font-size: 12px; color: #999; margin-top: 3px; }
+    .product-price { font-size: 16px; font-weight: 600; color: #C9A84C; white-space: nowrap; }
+    .qty-control { display: flex; align-items: center; gap: 10px; }
+    .qty-btn { width: 32px; height: 32px; border: 1px solid #ddd; border-radius: 8px; background: #f9f9f9; color: #333; font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; line-height: 1; transition: background 0.15s; }
+    .qty-btn:hover { background: #f0f0f0; }
+    .qty-display { font-size: 16px; font-weight: 600; min-width: 24px; text-align: center; color: #1a1a1a; }
+    .recap-box { background: #faf9f6; border-radius: 12px; padding: 1rem 1.25rem; margin: 1rem 0; border: 1px solid #ede9df; }
+    .recap-row { display: flex; justify-content: space-between; font-size: 13px; color: #888; margin-bottom: 6px; }
+    .recap-total { display: flex; justify-content: space-between; font-size: 17px; font-weight: 600; color: #1a1a1a; border-top: 1px solid #e8e4d8; padding-top: 10px; margin-top: 6px; }
+    .divider { border: none; border-top: 1px solid #eee; margin: 1.25rem 0; }
+    .form-label { font-size: 12px; color: #888; margin-bottom: 5px; display: block; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; }
+    .form-group { margin-bottom: 14px; }
+    input[type="text"], input[type="tel"], input[type="date"], textarea {
+      width: 100%; font-size: 15px; padding: 10px 14px; border: 1px solid #ddd; border-radius: 10px;
+      background: #fff; color: #1a1a1a; font-family: inherit; outline: none; transition: border 0.2s;
+    }
+    input:focus, textarea:focus { border-color: #C9A84C; }
+    textarea { resize: none; height: 75px; }
+    .creneau-group { display: flex; gap: 8px; }
+    .creneau-btn { flex: 1; padding: 10px 6px; border: 1px solid #ddd; border-radius: 10px; background: #fff; color: #888; font-size: 14px; cursor: pointer; text-align: center; transition: all 0.15s; font-family: inherit; }
+    .creneau-btn:hover { border-color: #C9A84C; color: #C9A84C; }
+    .creneau-btn.selected { border: 2px solid #C9A84C; color: #C9A84C; font-weight: 600; background: #fdf8ee; }
+    .btn-order { width: 100%; padding: 14px; background: #C9A84C; border: none; border-radius: 12px; font-size: 16px; font-weight: 600; color: #fff; cursor: pointer; margin-top: 6px; letter-spacing: 0.5px; transition: background 0.2s; font-family: inherit; }
+    .btn-order:hover { background: #b8943e; }
+    .footer-note { text-align: center; font-size: 12px; color: #bbb; margin-top: 14px; }
+    .error-msg { font-size: 12px; color: #e24b4a; margin-top: 5px; display: none; }
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); align-items: center; justify-content: center; z-index: 100; padding: 1rem; }
+    .modal-overlay.open { display: flex; }
+    .modal { background: #fff; border-radius: 16px; padding: 1.5rem; width: 100%; max-width: 400px; }
+    .modal-title { font-size: 18px; font-weight: 600; color: #1a1a1a; margin-bottom: 1rem; }
+    .modal-row { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 8px; }
+    .modal-row span:first-child { color: #888; }
+    .modal-row span:last-child { color: #1a1a1a; font-weight: 600; text-align: right; max-width: 220px; }
+    .modal-total { display: flex; justify-content: space-between; font-size: 17px; font-weight: 600; border-top: 1px solid #eee; padding-top: 10px; margin-top: 6px; color: #1a1a1a; }
+    .modal-actions { display: flex; gap: 10px; margin-top: 1.25rem; }
+    .btn-confirm { flex: 1; padding: 12px; background: #C9A84C; border: none; border-radius: 10px; font-size: 15px; font-weight: 600; color: #fff; cursor: pointer; font-family: inherit; }
+    .btn-confirm:disabled { background: #ddd; cursor: not-allowed; }
+    .btn-cancel { flex: 1; padding: 12px; background: #f5f5f5; border: 1px solid #ddd; border-radius: 10px; font-size: 15px; color: #888; cursor: pointer; font-family: inherit; }
+    .success-state { text-align: center; padding: 1rem 0; }
+    .success-icon { font-size: 52px; margin-bottom: 12px; }
+    .success-title { font-size: 20px; font-weight: 600; color: #1a1a1a; margin-bottom: 8px; }
+    .success-sub { font-size: 14px; color: #888; line-height: 1.6; }
+    .spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid #fff; border-top-color: transparent; border-radius: 50%; animation: spin 0.7s linear infinite; vertical-align: middle; margin-right: 6px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="logo-header">
+    <div class="logo-title">ZEKARA</div>
+    <div class="logo-sub">Huile d'olive vierge extra — Picholine de l'Oriental marocain</div>
+  </div>
+
+  <div class="product-card">
+    <div style="flex:1;">
+      <div class="product-name">Bouteille 1L</div>
+      <div class="product-desc">Idéale pour un usage quotidien</div>
+    </div>
+    <div class="product-price">15 €</div>
+    <div class="qty-control">
+      <button class="qty-btn" onclick="updateQty('1L',-1)">−</button>
+      <span class="qty-display" id="qty-1L">0</span>
+      <button class="qty-btn" onclick="updateQty('1L',1)">+</button>
+    </div>
+  </div>
+
+  <div class="product-card">
+    <div style="flex:1;">
+      <div class="product-name">Bidon 5L</div>
+      <div class="product-desc">Format famille ou professionnel</div>
+    </div>
+    <div class="product-price">65 €</div>
+    <div class="qty-control">
+      <button class="qty-btn" onclick="updateQty('5L',-1)">−</button>
+      <span class="qty-display" id="qty-5L">0</span>
+      <button class="qty-btn" onclick="updateQty('5L',1)">+</button>
+    </div>
+  </div>
+
+  <div class="recap-box" id="recap" style="display:none;">
+    <div class="recap-row" id="recap-1L-row" style="display:none;">
+      <span id="recap-1L-label"></span><span id="recap-1L-amount"></span>
+    </div>
+    <div class="recap-row" id="recap-5L-row" style="display:none;">
+      <span id="recap-5L-label"></span><span id="recap-5L-amount"></span>
+    </div>
+    <div class="recap-total">
+      <span>Total</span><span id="total-amount">0 €</span>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <div class="form-group">
+    <label class="form-label">Nom & prénom</label>
+    <input type="text" id="field-name" placeholder="Jean Dupont">
+    <div class="error-msg" id="err-name">Merci d'indiquer ton nom.</div>
+  </div>
+  <div class="form-group">
+    <label class="form-label">Téléphone</label>
+    <input type="tel" id="field-phone" placeholder="06 XX XX XX XX">
+    <div class="error-msg" id="err-phone">Merci d'indiquer un numéro valide.</div>
+  </div>
+  <div class="form-group">
+    <label class="form-label">Adresse de livraison</label>
+    <textarea id="field-address" placeholder="Rue, code postal, ville"></textarea>
+    <div class="error-msg" id="err-address">Merci d'indiquer une adresse.</div>
+  </div>
+  <div class="form-group">
+    <label class="form-label">Date de livraison souhaitée</label>
+    <input type="date" id="field-date">
+    <div class="error-msg" id="err-date">Merci de choisir une date.</div>
+  </div>
+  <div class="form-group">
+    <label class="form-label">Créneau horaire</label>
+    <div class="creneau-group">
+      <button class="creneau-btn" id="cr-matin" onclick="selectCreneau('Matin')">🌅 Matin</button>
+      <button class="creneau-btn" id="cr-aprem" onclick="selectCreneau('Après-midi')">☀️ Après-midi</button>
+      <button class="creneau-btn" id="cr-soir" onclick="selectCreneau('Soir')">🌙 Soir</button>
+    </div>
+    <div class="error-msg" id="err-creneau">Merci de choisir un créneau.</div>
+  </div>
+
+  <div class="error-msg" id="err-qty" style="margin-bottom:8px;">Merci de sélectionner au moins un produit.</div>
+
+  <button class="btn-order" onclick="openModal()">Valider ma commande</button>
+  <div class="footer-note">Livraison à Strasbourg · Paiement à la livraison</div>
+</div>
+
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <div id="modal-confirm">
+      <div class="modal-title">Confirme ta commande</div>
+      <div id="modal-body"></div>
+      <div class="modal-actions">
+        <button class="btn-cancel" onclick="closeModal()">Modifier</button>
+        <button class="btn-confirm" id="btn-confirm" onclick="submitOrder()">Confirmer</button>
+      </div>
+    </div>
+    <div id="modal-success" style="display:none;">
+      <div class="success-state">
+        <div class="success-icon">✅</div>
+        <div class="success-title">Commande enregistrée !</div>
+        <div class="success-sub">On te recontacte rapidement pour organiser la livraison. Merci de ta confiance !</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+var qty = {'1L':0,'5L':0};
+var creneau = '';
+var SHEET_URL = 'https://script.google.com/macros/s/AKfycbztMNpTGvA5am2S_Dry56ja8fFSC0rMGVKASmTf4cVCnUrBRo22q7dT-ribynCMr68/exec';
+
+function updateQty(p,d) {
+  qty[p] = Math.max(0, qty[p]+d);
+  document.getElementById('qty-'+p).textContent = qty[p];
+  updateRecap();
+}
+
+function updateRecap() {
+  var total = qty['1L']*15 + qty['5L']*65;
+  var has = qty['1L']>0 || qty['5L']>0;
+  document.getElementById('recap').style.display = has ? 'block':'none';
+  var r1 = document.getElementById('recap-1L-row');
+  if (qty['1L']>0) {
+    r1.style.display='flex';
+    document.getElementById('recap-1L-label').textContent = qty['1L']+' × Bouteille 1L';
+    document.getElementById('recap-1L-amount').textContent = (qty['1L']*15)+' €';
+  } else { r1.style.display='none'; }
+  var r5 = document.getElementById('recap-5L-row');
+  if (qty['5L']>0) {
+    r5.style.display='flex';
+    document.getElementById('recap-5L-label').textContent = qty['5L']+' × Bidon 5L';
+    document.getElementById('recap-5L-amount').textContent = (qty['5L']*65)+' €';
+  } else { r5.style.display='none'; }
+  document.getElementById('total-amount').textContent = total+' €';
+}
+
+function selectCreneau(val) {
+  creneau = val;
+  var map = {'Matin':'cr-matin','Après-midi':'cr-aprem','Soir':'cr-soir'};
+  Object.keys(map).forEach(function(k) {
+    document.getElementById(map[k]).classList.remove('selected');
+  });
+  document.getElementById(map[val]).classList.add('selected');
+  document.getElementById('err-creneau').style.display='none';
+}
+
+function fmtDate(d) {
+  if (!d) return '';
+  var p = d.split('-');
+  return p[2]+'/'+p[1]+'/'+p[0];
+}
+
+function validate() {
+  var name = document.getElementById('field-name').value.trim();
+  var phone = document.getElementById('field-phone').value.trim();
+  var address = document.getElementById('field-address').value.trim();
+  var date = document.getElementById('field-date').value;
+  var hasQty = qty['1L']>0 || qty['5L']>0;
+  var ok = true;
+  document.getElementById('err-name').style.display = name?'none':'block'; if(!name) ok=false;
+  document.getElementById('err-phone').style.display = phone.length>=8?'none':'block'; if(phone.length<8) ok=false;
+  document.getElementById('err-address').style.display = address?'none':'block'; if(!address) ok=false;
+  document.getElementById('err-date').style.display = date?'none':'block'; if(!date) ok=false;
+  document.getElementById('err-creneau').style.display = creneau?'none':'block'; if(!creneau) ok=false;
+  document.getElementById('err-qty').style.display = hasQty?'none':'block'; if(!hasQty) ok=false;
+  return ok;
+}
+
+function openModal() {
+  if (!validate()) return;
+  var name = document.getElementById('field-name').value.trim();
+  var phone = document.getElementById('field-phone').value.trim();
+  var address = document.getElementById('field-address').value.trim();
+  var date = document.getElementById('field-date').value;
+  var total = qty['1L']*15 + qty['5L']*65;
+  var rows = '';
+  if (qty['1L']>0) rows += '<div class="modal-row"><span>'+qty['1L']+' × Bouteille 1L</span><span>'+(qty['1L']*15)+' €</span></div>';
+  if (qty['5L']>0) rows += '<div class="modal-row"><span>'+qty['5L']+' × Bidon 5L</span><span>'+(qty['5L']*65)+' €</span></div>';
+  rows += '<div class="modal-total"><span>Total</span><span>'+total+' €</span></div>';
+  rows += '<hr style="border:none;border-top:1px solid #eee;margin:12px 0;">';
+  rows += '<div class="modal-row"><span>Nom</span><span>'+name+'</span></div>';
+  rows += '<div class="modal-row"><span>Téléphone</span><span>'+phone+'</span></div>';
+  rows += '<div class="modal-row"><span>Adresse</span><span>'+address+'</span></div>';
+  rows += '<div class="modal-row"><span>Livraison</span><span>'+fmtDate(date)+' — '+creneau+'</span></div>';
+  document.getElementById('modal-body').innerHTML = rows;
+  document.getElementById('modal-confirm').style.display='block';
+  document.getElementById('modal-success').style.display='none';
+  document.getElementById('btn-confirm').disabled=false;
+  document.getElementById('btn-confirm').textContent='Confirmer';
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+}
+
+function submitOrder() {
+  var btn = document.getElementById('btn-confirm');
+  btn.disabled=true;
+  btn.innerHTML='<span class="spinner"></span>Envoi...';
+  var payload = {
+    nom: document.getElementById('field-name').value.trim(),
+    telephone: document.getElementById('field-phone').value.trim(),
+    adresse: document.getElementById('field-address').value.trim(),
+    date_livraison: fmtDate(document.getElementById('field-date').value),
+    creneau: creneau,
+    qty_1L: qty['1L'],
+    qty_5L: qty['5L'],
+    total: qty['1L']*15 + qty['5L']*65
+  };
+  fetch(SHEET_URL, {
+    method:'POST',
+    mode:'no-cors',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify(payload)
+  }).catch(function(){}).finally(function(){
+    document.getElementById('modal-confirm').style.display='none';
+    document.getElementById('modal-success').style.display='block';
+  });
+}
+</script>
+
+</body>
+</html>
